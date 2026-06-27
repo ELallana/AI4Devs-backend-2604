@@ -265,7 +265,121 @@ curl http://localhost:3010/candidates/1
 
 ---
 
-### 4. Upload File
+### 4. Get Candidates by Position
+
+#### GET /positions/:id/candidates
+
+Retrieves a list of all candidates who have applied to a specific position, including their current interview step and average score for that position.
+
+**Source:** `backend/src/routes/positionRoutes.ts:6`
+
+**URL Parameters:**
+- `id` (integer, required): The position's unique identifier
+
+**Success Response:**
+- **Status:** 200 OK
+- **Body:**
+```json
+[
+  {
+    "candidateId": 2,
+    "firstName": "John",
+    "lastName": "Doe",
+    "currentInterviewStep": "Technical Interview",
+    "averageScore": 5
+  },
+  {
+    "candidateId": 3,
+    "firstName": "Jane",
+    "lastName": "Smith",
+    "currentInterviewStep": "Initial Screening",
+    "averageScore": null
+  }
+]
+```
+
+**Response Fields:**
+- `candidateId` (integer): Candidate's unique ID
+- `firstName` (string): Candidate's first name
+- `lastName` (string): Candidate's last name
+- `currentInterviewStep` (string): Name of the current interview step for this application
+- `averageScore` (number | null): Average of all interview scores for this candidate for this specific position. Returns `null` if the candidate has no interviews yet.
+
+**Business Logic:**
+- Returns all candidates who have applications for the specified position
+- Average score is calculated **only** from interviews related to this specific position
+- If a candidate has multiple interviews for the position, the average is calculated
+- If a candidate has no interviews, `averageScore` is `null`
+- Empty array is returned if the position exists but has no candidates
+
+**Error Responses:**
+
+- **Status:** 400 Bad Request
+  - **Condition:** Invalid ID format (non-numeric)
+  - **Body:**
+  ```json
+  {
+    "error": "Invalid position ID format"
+  }
+  ```
+
+- **Status:** 404 Not Found
+  - **Condition:** Position with specified ID does not exist
+  - **Body:**
+  ```json
+  {
+    "error": "Position not found"
+  }
+  ```
+
+- **Status:** 500 Internal Server Error
+  - **Condition:** Database or server error
+  - **Body:**
+  ```json
+  {
+    "error": "Internal Server Error"
+  }
+  ```
+
+**Example Requests:**
+```bash
+# Get all candidates for position 1
+curl http://localhost:3010/positions/1/candidates
+
+# Example with formatting
+curl -s http://localhost:3010/positions/1/candidates | python3 -m json.tool
+```
+
+**Example Response:**
+```json
+[
+  {
+    "candidateId": 2,
+    "firstName": "John",
+    "lastName": "Doe",
+    "currentInterviewStep": "Technical Interview",
+    "averageScore": 5
+  },
+  {
+    "candidateId": 3,
+    "firstName": "Jane",
+    "lastName": "Smith",
+    "currentInterviewStep": "Technical Interview",
+    "averageScore": 4
+  },
+  {
+    "candidateId": 4,
+    "firstName": "Carlos",
+    "lastName": "García",
+    "currentInterviewStep": "Initial Screening",
+    "averageScore": null
+  }
+]
+```
+
+---
+
+### 5. Upload File
 
 #### POST /upload
 
@@ -371,14 +485,14 @@ The following domain models are defined but may not all be fully implemented in 
 - **Education** - Educational background
 - **WorkExperience** - Work history
 - **Resume** - CV/Resume files
-- **Position** - Job positions (not yet exposed via API)
+- **Position** - Job positions (partially exposed via API)
 - **Company** - Company information (not yet exposed via API)
 - **Employee** - Employee data (not yet exposed via API)
-- **Interview** - Interview records (not yet exposed via API)
-- **InterviewStep** - Interview process steps (not yet exposed via API)
+- **Interview** - Interview records (read-only via position candidates endpoint)
+- **InterviewStep** - Interview process steps (read-only via position candidates endpoint)
 - **InterviewFlow** - Interview workflows (not yet exposed via API)
 - **InterviewType** - Types of interviews (not yet exposed via API)
-- **Application** - Job applications (not yet exposed via API)
+- **Application** - Job applications (read-only via position candidates endpoint)
 
 ---
 
@@ -388,11 +502,12 @@ The following domain models are defined but may not all be fully implemented in 
 - ✅ GET / (health check)
 - ✅ POST /candidates (create candidate)
 - ✅ GET /candidates/:id (get candidate by ID)
+- ✅ GET /positions/:id/candidates (get candidates for a position)
 - ✅ POST /upload (file upload)
 
 ### Not Yet Implemented
 The following entities have domain models but no REST API endpoints yet:
-- ❌ Position CRUD operations
+- ❌ Position CRUD operations (create, update, delete)
 - ❌ Company CRUD operations
 - ❌ Employee CRUD operations
 - ❌ Interview CRUD operations
@@ -424,13 +539,16 @@ backend/
 ├── src/
 │   ├── index.ts                    # Express app setup and route registration
 │   ├── routes/
-│   │   └── candidateRoutes.ts     # Candidate endpoint definitions
+│   │   ├── candidateRoutes.ts     # Candidate endpoint definitions
+│   │   └── positionRoutes.ts      # Position endpoint definitions
 │   ├── presentation/
 │   │   └── controllers/
-│   │       └── candidateController.ts  # Request/response handling
+│   │       ├── candidateController.ts  # Candidate request/response handling
+│   │       └── positionController.ts   # Position request/response handling
 │   ├── application/
 │   │   ├── services/
-│   │   │   ├── candidateService.ts    # Business logic
+│   │   │   ├── candidateService.ts    # Candidate business logic
+│   │   │   ├── positionService.ts     # Position business logic
 │   │   │   └── fileUploadService.ts   # File upload configuration
 │   │   └── validator.ts               # Input validation
 │   └── domain/
