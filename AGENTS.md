@@ -40,10 +40,15 @@ This overrides the `.env` file. If you need to change DB credentials, edit `back
 **Backend:**
 ```bash
 cd backend
-npm run dev          # Development with ts-node-dev (hot reload)
-npm run build        # Compile TypeScript to dist/
-npm start            # Run compiled code (requires build first)
-npm test             # Jest (no test files currently exist)
+npm run dev              # Development with ts-node-dev (hot reload)
+npm run build            # Compile TypeScript to dist/
+npm start                # Run compiled code (requires build first)
+npm test                 # Run all unit tests (27 tests)
+npm run test:watch       # Run tests in watch mode
+npm run test:coverage    # Generate coverage report (96.96% coverage)
+npm run test:verbose     # Run tests with verbose output
+npm run test:services    # Run only service tests
+npm run test:controllers # Run only controller tests
 ```
 
 **Frontend:**
@@ -70,19 +75,56 @@ npm test             # Jest (custom config, no tests currently)
 
 ## Testing
 
-**Test infrastructure exists but no test files are present:**
-- Backend: Jest with ts-jest preset (`jest.config.js`)
-- Frontend: Custom Jest config referenced but standard CRA test setup
-- Run tests in each workspace independently
+**Backend:**
+- Jest with ts-jest preset and jest-mock-extended (`jest.config.js`)
+- Comprehensive unit test suite with **27 tests** (**96.96% coverage**)
+- Tests located in `backend/tests/` directory (centralized structure)
+- Test organization:
+  - `tests/services/` - Service layer unit tests (100% coverage)
+    - `positionService.test.ts` - 8 tests for GET /positions/:id/candidates
+    - `applicationService.test.ts` - 9 tests for PUT /applications/:id/stage
+  - `tests/controllers/` - Controller layer unit tests (93% coverage)
+    - `positionController.test.ts` - 5 tests for position endpoints
+    - `applicationController.test.ts` - 5 tests for application endpoints
+  - `tests/fixtures/` - Reusable test data (candidates, positions, applications)
+  - `tests/mocks/` - Prisma mock factory using jest-mock-extended
+- **Dependency injection pattern:** Services accept PrismaClient as parameter
+- All tests use mocked Prisma (no real database needed)
+- **Fast execution:** ~3 seconds for full test suite
+- Coverage report available in `backend/coverage/`
+
+**Coverage Summary:**
+```
+File                       | % Stmts | % Branch | % Funcs | % Lines
+---------------------------|---------|----------|---------|----------
+All files                  |   96.96 |    86.66 |     100 |   96.29
+ application/services      |     100 |      100 |     100 |     100
+ presentation/controllers  |   93.33 |       75 |     100 |   91.66
+```
+
+**Frontend:**
+- Custom Jest config referenced but standard CRA test setup
+- No tests currently implemented
+
+**Run tests in each workspace independently**
 
 ## API & Data Model
 
 **Main entities:** Candidate, Position, Company, Employee, Interview, Application, InterviewFlow
 - Full OpenAPI spec: `backend/api-spec.yaml`
-- Example POST endpoint: `POST /candidates` (see README for payload format)
+- API documentation: `docs/backend/rest.md`
+- Development tickets: `docs/backend/tickets.md`
 - Seed data creates sample companies, positions, and interview flows (`backend/prisma/seed.ts`)
 
-**API starts at:** `http://localhost:3010/candidates`
+**Implemented API Endpoints:**
+- `GET /` - Health check
+- `POST /candidates` - Create new candidate
+- `GET /candidates/:id` - Get candidate by ID
+- `GET /positions/:id/candidates` - Get all candidates for a position with scores
+- `PUT /applications/:id/stage` - Advance application to next interview step
+- `POST /upload` - Upload CV/resume files
+
+**Base URL:** `http://localhost:3010`
 
 ## Known Quirks
 
@@ -94,3 +136,4 @@ npm test             # Jest (custom config, no tests currently)
 3. **CORS configured** to allow only `http://localhost:3000`
 4. **File uploads:** Multer configured for CV uploads to `uploads/` directory
 5. **Global Prisma client:** Backend attaches `prisma` to Express `Request` object via middleware
+6. **Dependency injection:** Services accept PrismaClient as parameter for testability (refactored)

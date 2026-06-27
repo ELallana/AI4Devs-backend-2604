@@ -10,7 +10,7 @@ export const getCandidatesByPositionController = async (req: Request, res: Respo
             return res.status(400).json({ error: 'Invalid position ID format' });
         }
 
-        const candidates = await getCandidatesByPosition(id);
+        const candidates = await getCandidatesByPosition(id, req.prisma);
         res.status(200).json(candidates);
     } catch (error: unknown) {
         if (error instanceof Error) {

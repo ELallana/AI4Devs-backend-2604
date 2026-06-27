@@ -23,7 +23,7 @@ b. Implement the endpoint PUT /candidates/:id/stage: Used to change the stage of
 
 Can you create the tickets for these tasks? If you have doubts, please ask me.
 
-yo (respondiendo a dudas, con agente Plan):
+**Yo** (respondiendo a dudas, con agente Plan):
 For Task A - GET /positions/:id/candidates:
 1. 
     - Only average the interviews for each candidate for the given position (remember that the position is in the parameter of the endpoint).
@@ -60,3 +60,35 @@ Please, proceed with the implementation of TICKET-002
 **Yo** (al agente Build):
 Update the file ../backend/api-spec.yaml with the new endpoints.
 
+### Test unitarios
+**Yo** (al agente Plan):
+I was wondering if it is possible to add some unit tests for completing the tickets 001 and 002. I'm not a javascript expert, but maybe using ts-jest or other technology, you can make those tests.
+
+**Yo** (respondiendo a dudas, con agente Plan):
+1. I've just installed jest-mock-extended, so it will be the A option.
+2. Just unit tests, no integration tests.
+3. B, centralized test directory.
+4. 80% coverage is more than enough.
+5. C, skip integration tests for now.
+
+**Yo** (respondiendo a más dudas, con agente Plan):
+1. A, refactor services to accept Prisma as a parameter.
+2. Placeholder data will be enough.
+3. Add comments.
+
+**Yo** (respondiendo a más dudas, con agente Plan):
+1. Yes.
+2. Make first the refactored services first.
+3. No, no barrel export file.
+4. No, no any specific edge cases or scenarios.
+
+Please proceed with the implementation of the refactored services. Then let me review and then continue with the tests.
+
+**Yo** (con agente Build):
+Proceed please.
+
+**Yo** (con agente Build):
+I'm satisfied with the refactoring. Please proceed with the tests.
+
+**Yo** (con agente Build):
+Thank you. Last thing, can you update the AGENTS.md file?   

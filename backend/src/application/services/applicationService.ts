@@ -1,14 +1,15 @@
 import { PrismaClient } from '@prisma/client';
 
-const prisma = new PrismaClient();
-
 interface StageResponse {
     applicationId: number;
     stepName: string;
     orderIndex: number;
 }
 
-export const advanceApplicationStage = async (applicationId: number): Promise<StageResponse> => {
+export const advanceApplicationStage = async (
+    applicationId: number,
+    prisma: PrismaClient
+): Promise<StageResponse> => {
     // First, verify that the application exists and get all related data
     const application = await prisma.application.findUnique({
         where: { id: applicationId },

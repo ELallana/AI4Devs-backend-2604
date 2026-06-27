@@ -1,7 +1,5 @@
 import { PrismaClient } from '@prisma/client';
 
-const prisma = new PrismaClient();
-
 interface CandidateResponse {
     candidateId: number;
     firstName: string;
@@ -10,7 +8,10 @@ interface CandidateResponse {
     averageScore: number | null;
 }
 
-export const getCandidatesByPosition = async (positionId: number): Promise<CandidateResponse[]> => {
+export const getCandidatesByPosition = async (
+    positionId: number,
+    prisma: PrismaClient
+): Promise<CandidateResponse[]> => {
     // First, verify that the position exists
     const position = await prisma.position.findUnique({
         where: { id: positionId },

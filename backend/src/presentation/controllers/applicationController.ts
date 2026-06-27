@@ -10,7 +10,7 @@ export const advanceApplicationStageController = async (req: Request, res: Respo
             return res.status(400).json({ error: 'Invalid application ID format' });
         }
 
-        const result = await advanceApplicationStage(id);
+        const result = await advanceApplicationStage(id, req.prisma);
         res.status(200).json(result);
     } catch (error: unknown) {
         if (error instanceof Error) {
