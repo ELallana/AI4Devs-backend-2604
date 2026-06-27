@@ -48,6 +48,10 @@ For Task B - PUT /candidates/:id/stage:
 **Yo** (al agente Build):
 Please, write both tickets to the file "docs/backend/tickets.md".
 
-## Implementando el endpoint GET /positions/:id/candidates
+## Implementar el endpoint GET /positions/:id/candidates
 **Yo** (al agente Build):
 Please, proceed with the implementation of TICKET-001
+
+## Implementar el endpoint PUT /applications/:id/stage
+**Yo** (al agente Build):
+Please, proceed with the implementation of TICKET-002

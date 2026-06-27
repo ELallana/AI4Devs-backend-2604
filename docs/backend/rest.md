@@ -379,7 +379,128 @@ curl -s http://localhost:3010/positions/1/candidates | python3 -m json.tool
 
 ---
 
-### 5. Upload File
+### 5. Advance Application Stage
+
+#### PUT /applications/:id/stage
+
+Advances a candidate's application to the next interview step in the interview flow. The endpoint automatically determines the next step based on the `orderIndex` of interview steps in the position's interview flow.
+
+**Source:** `backend/src/routes/applicationRoutes.ts:6`
+
+**URL Parameters:**
+- `id` (integer, required): The application's unique identifier
+
+**Request Body:**
+- None (automatic advancement to next step)
+
+**Success Response:**
+- **Status:** 200 OK
+- **Body:**
+```json
+{
+  "applicationId": 4,
+  "stepName": "Manager Interview",
+  "orderIndex": 3
+}
+```
+
+**Response Fields:**
+- `applicationId` (integer): The application's unique ID
+- `stepName` (string): The name of the current/new interview step after advancement
+- `orderIndex` (integer): The order index of the current/new step
+
+**Business Logic:**
+- Automatically advances the application to the next step based on `orderIndex + 1`
+- If the application is already at the last step (no step with `orderIndex + 1` exists), it remains at the current step
+- **No validation** is performed to check if the candidate passed the current interview
+- The next step is determined by finding a step in the same interview flow with `orderIndex = current + 1`
+
+**Edge Cases:**
+- **Last Step:** If already at the highest `orderIndex` in the flow, the application stays at the current step and returns the current step information
+- **No Validation:** Applications can be advanced regardless of interview results or scores
+
+**Error Responses:**
+
+- **Status:** 400 Bad Request
+  - **Condition:** Invalid ID format (non-numeric)
+  - **Body:**
+  ```json
+  {
+    "error": "Invalid application ID format"
+  }
+  ```
+
+- **Status:** 404 Not Found
+  - **Condition:** Application with specified ID does not exist
+  - **Body:**
+  ```json
+  {
+    "error": "Application not found"
+  }
+  ```
+
+- **Status:** 500 Internal Server Error
+  - **Condition:** Database or server error
+  - **Body:**
+  ```json
+  {
+    "error": "Internal Server Error"
+  }
+  ```
+
+**Example Requests:**
+```bash
+# Advance application 4 to next step
+curl -X PUT http://localhost:3010/applications/4/stage
+
+# Example with formatting
+curl -s -X PUT http://localhost:3010/applications/4/stage | python3 -m json.tool
+```
+
+**Example Scenarios:**
+
+1. **Advancing from step 1 to step 2:**
+```bash
+# Application at "Initial Screening" (orderIndex: 1)
+curl -X PUT http://localhost:3010/applications/4/stage
+
+# Response:
+{
+  "applicationId": 4,
+  "stepName": "Technical Interview",
+  "orderIndex": 2
+}
+```
+
+2. **Advancing from step 2 to step 3:**
+```bash
+# Application at "Technical Interview" (orderIndex: 2)
+curl -X PUT http://localhost:3010/applications/4/stage
+
+# Response:
+{
+  "applicationId": 4,
+  "stepName": "Manager Interview",
+  "orderIndex": 3
+}
+```
+
+3. **Already at last step (stays at current step):**
+```bash
+# Application at "Manager Interview" (orderIndex: 3, last step)
+curl -X PUT http://localhost:3010/applications/4/stage
+
+# Response (unchanged):
+{
+  "applicationId": 4,
+  "stepName": "Manager Interview",
+  "orderIndex": 3
+}
+```
+
+---
+
+### 6. Upload File
 
 #### POST /upload
 
@@ -503,6 +624,7 @@ The following domain models are defined but may not all be fully implemented in 
 - ✅ POST /candidates (create candidate)
 - ✅ GET /candidates/:id (get candidate by ID)
 - ✅ GET /positions/:id/candidates (get candidates for a position)
+- ✅ PUT /applications/:id/stage (advance application to next interview step)
 - ✅ POST /upload (file upload)
 
 ### Not Yet Implemented
@@ -511,7 +633,7 @@ The following entities have domain models but no REST API endpoints yet:
 - ❌ Company CRUD operations
 - ❌ Employee CRUD operations
 - ❌ Interview CRUD operations
-- ❌ Application CRUD operations
+- ❌ Application CRUD operations (create, read, update, delete)
 - ❌ InterviewFlow CRUD operations
 - ❌ Update candidate (PUT/PATCH)
 - ❌ Delete candidate (DELETE)
@@ -540,21 +662,24 @@ backend/
 │   ├── index.ts                    # Express app setup and route registration
 │   ├── routes/
 │   │   ├── candidateRoutes.ts     # Candidate endpoint definitions
-│   │   └── positionRoutes.ts      # Position endpoint definitions
+│   │   ├── positionRoutes.ts      # Position endpoint definitions
+│   │   └── applicationRoutes.ts   # Application endpoint definitions
 │   ├── presentation/
 │   │   └── controllers/
-│   │       ├── candidateController.ts  # Candidate request/response handling
-│   │       └── positionController.ts   # Position request/response handling
+│   │       ├── candidateController.ts   # Candidate request/response handling
+│   │       ├── positionController.ts    # Position request/response handling
+│   │       └── applicationController.ts # Application request/response handling
 │   ├── application/
 │   │   ├── services/
-│   │   │   ├── candidateService.ts    # Candidate business logic
-│   │   │   ├── positionService.ts     # Position business logic
-│   │   │   └── fileUploadService.ts   # File upload configuration
-│   │   └── validator.ts               # Input validation
+│   │   │   ├── candidateService.ts     # Candidate business logic
+│   │   │   ├── positionService.ts      # Position business logic
+│   │   │   ├── applicationService.ts   # Application business logic
+│   │   │   └── fileUploadService.ts    # File upload configuration
+│   │   └── validator.ts                # Input validation
 │   └── domain/
-│       └── models/                    # Domain entities
+│       └── models/                     # Domain entities
 └── prisma/
-    └── schema.prisma                  # Database schema
+    └── schema.prisma                   # Database schema
 ```
 
 ---
