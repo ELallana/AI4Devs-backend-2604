@@ -55,3 +55,8 @@ Please, proceed with the implementation of TICKET-001
 ## Implementar el endpoint PUT /applications/:id/stage
 **Yo** (al agente Build):
 Please, proceed with the implementation of TICKET-002
+
+## Actualizar api-spec.yaml
+**Yo** (al agente Build):
+Update the file ../backend/api-spec.yaml with the new endpoints.
+
